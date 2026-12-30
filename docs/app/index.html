@@ -18,9 +18,10 @@
 <header><h1>Task Groups</h1><span id="status" role="status"></span></header>
 <section id="home" class="home" hidden><p data-t="home.about"></p>
   <div class="row"><button id="home-no" data-t="home.no"></button><button id="home-yes" class="main" data-t="home.yes"></button></div></section>
+<nav id="tabs" hidden></nav>
 <input id="find" type="search" autocomplete="off" enterkeyhint="search" hidden>
 <main id="main"></main>
-<footer id="footer" hidden><button id="add" data-t="add"></button></footer>
+<footer id="footer" hidden><button id="add"></button><button id="add-group" data-t="add.group"></button></footer>
 <div id="toast" role="alert" hidden></div>
 <dialog id="stop"><form method="dialog">
   <h2 data-t="stop.title"></h2><p id="stop-what"></p>
@@ -32,12 +33,8 @@
   <h2 data-t="home.title"></h2><ol id="how-steps"></ol>
   <div class="row"><button class="main" data-t="home.ok"></button></div>
 </form></dialog>
-<dialog id="new"><form method="dialog">
-  <h2 data-t="new.title"></h2>
-  <input id="title" maxlength="255" autocomplete="off" enterkeyhint="done">
-  <p data-t="new.group"></p><div id="groups"></div>
-  <div id="kind" hidden><p data-t="new.type"></p><div id="types"></div><p data-t="new.jira"></p></div>
-  <div class="row"><button type="button" id="new-cancel" data-t="cancel"></button><button value="save" class="main" data-t="new.add"></button></div>
+<dialog id="sheet"><form id="sheet-form" method="dialog">
+  <h2 id="sheet-title"></h2><div id="sheet-body"></div><p id="sheet-say" role="status"></p><div id="sheet-buttons" class="row"></div>
 </form></dialog>
 <script type="module" src="app.js"></script>
 </body>

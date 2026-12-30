@@ -1,7 +1,7 @@
 // GitHub lets browsers keep a file for 10 minutes; "no-cache" asks each time
 // whether it changed.
 // The page opens with no connection too: the newest copy, or the last one kept.
-const FILES = ["./", "app.js", "core.js", "texts.js", "link.js", "nostr.js", "style.css", "manifest.webmanifest", "icon-192.png", "icon-180.png"]
+const FILES = ["./", "app.js", "core.js", "talk.js", "sheet.js", "forms.js", "texts.js", "link.js", "nostr.js", "style.css", "manifest.webmanifest", "icon-192.png", "icon-180.png"]
 addEventListener("install", e => { skipWaiting(); e.waitUntil(caches.open("tgp").then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))) })
 addEventListener("activate", e => e.waitUntil(clients.claim()))
 addEventListener("fetch", e => {
