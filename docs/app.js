@@ -213,4 +213,7 @@ function toast(text) {
 
 begin()
 status()
-navigator.serviceWorker?.register("sw.js").catch(() => {})
+// A new version of the page shows at once, unless something is being typed.
+const workers = navigator.serviceWorker, had = !!workers?.controller
+workers?.addEventListener("controllerchange", () => { if (had && !document.querySelector("dialog[open]")) location.reload() })
+workers?.register("sw.js").then(r => document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}) })).catch(() => {})
