@@ -7,9 +7,10 @@
 import fs from "node:fs"
 import path from "node:path"
 import os from "node:os"
+import readline from "node:readline"
 import { randomBytes } from "node:crypto"
 import { execFileSync, spawn } from "node:child_process"
-import { connect, toText, toSeed } from "./docs/link.js"
+import { connect, toText, toSeed, RELAYS } from "./docs/link.js"
 import { take, running, short } from "./docs/core.js"
 
 const PAGE = process.env.TG_PAGE || "https://lochy54.github.io/task-groups-phone-test/"
@@ -51,30 +52,30 @@ if (what === "list") {
 } else run()
 
 function run() {
-  let link, latest, due
-  const seal = () => {
+  // What the plugin will do: the helper has the key and the network, this has
+  // the list.
+  const helper = spawn(new URL("helper/phone_link.py", import.meta.url).pathname, { stdio: ["pipe", "pipe", "inherit"] })
+  const tell = m => helper.stdin.write(JSON.stringify(m) + "\n")
+  let due
+  const publish = () => {
     s.n++
     s.sentAt = Math.max(Math.floor(Date.now() / 1000), s.sentAt + 1)
     save(s)
-    latest = link.seal("state", { n: s.n, at: Date.now(), groups: s.groups, tasks: s.tasks.filter(t => !t.done), acks: s.acks }, true, s.sentAt)
+    tell({ state: { n: s.n, at: Date.now(), groups: s.groups, tasks: s.tasks.filter(t => !t.done), acks: s.acks }, at: s.sentAt })
   }
-  const publish = () => { clearTimeout(due); due = setTimeout(() => { seal(); link.send(latest) }, 150) }
-  link = connect({
-    seed: toSeed(s.seed), side: "pc", waiting: () => latest ? [latest] : [],
-    got(c, kept) {
-      if (!kept) { if (c.do === "hello") link.send(link.seal("", { here: Date.now() }, false)); return }
-      if (!take(s, c, Date.now())) return
-      save(s)
-      const how = s.acks.at(-1)[1], t = s.tasks.find(t => t.id === (c.task || c.id))
-      say(c.do, t ? t.title : "", how, `${((Date.now() - c.at) / 1000).toFixed(1)}s after it was pressed`)
-      if (how === "ok" && !process.env.TG_QUIET) spawn("notify-send", ["Dal telefono", { start: "Avviato: ", stop: "Fermato: ", done: "Completato: ", add: "Aggiunto: " }[c.do] + t.title], { stdio: "ignore" }).on("error", () => {})
-      publish()
-    },
-    changed() { say("relays", link ? link.up() : 0) }
-  })
-  seal()
+  tell({ seed: s.seed, relays: RELAYS })
+  publish()
   say("ready,", s.tasks.length, "tasks")
-  // Time that jumped is a computer that slept.
-  let last = Date.now()
-  setInterval(() => { if (Date.now() - last > 15000) { say("woke up"); link.wake() } ; last = Date.now() }, 5000)
+  readline.createInterface({ input: helper.stdout }).on("line", line => {
+    const m = JSON.parse(line), c = m.command
+    if (!c) return say(line)
+    if (!take(s, c, Date.now())) return
+    save(s)
+    const how = s.acks.at(-1)[1], t = s.tasks.find(t => t.id === (c.task || c.id))
+    say(c.do, t ? t.title : "", how, `${((Date.now() - c.at) / 1000).toFixed(1)}s after it was pressed`)
+    if (how === "ok" && !process.env.TG_QUIET) spawn("notify-send", ["Dal telefono", { start: "Avviato: ", stop: "Fermato: ", done: "Completato: ", add: "Aggiunto: " }[c.do] + t.title], { stdio: "ignore" }).on("error", () => {})
+    clearTimeout(due)
+    due = setTimeout(publish, 150)
+  })
+  helper.on("exit", code => { say("helper ended", code); process.exit(1) })
 }
