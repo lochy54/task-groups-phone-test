@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' wss://nos.lol wss://relay.primal.net wss://relay.snort.social wss://nostr.mom; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1b1a24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Task Groups">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Task Groups</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Task Groups</h1><span id="status" role="status"></span></header>
+<section id="home" class="home" hidden><p data-t="home.about"></p>
+  <div class="row"><button id="home-no" data-t="home.no"></button><button id="home-yes" class="main" data-t="home.yes"></button></div></section>
+<input id="find" type="search" autocomplete="off" enterkeyhint="search" hidden>
+<main id="main"></main>
+<footer id="footer" hidden><button id="add" data-t="add"></button></footer>
+<div id="toast" role="alert" hidden></div>
+<dialog id="stop"><form method="dialog">
+  <h2 data-t="stop.title"></h2><p id="stop-what"></p>
+  <textarea id="comment" rows="3" maxlength="250"></textarea>
+  <div class="row"><button value="skip" data-t="stop.skip"></button><button value="save" class="main" data-t="stop.save"></button></div>
+  <button value="cancel" class="plain" data-t="stop.cancel"></button>
+</form></dialog>
+<dialog id="how"><form method="dialog">
+  <h2 data-t="home.title"></h2><ol id="how-steps"></ol>
+  <div class="row"><button class="main" data-t="home.ok"></button></div>
+</form></dialog>
+<dialog id="new"><form method="dialog">
+  <h2 data-t="new.title"></h2>
+  <input id="title" maxlength="255" autocomplete="off" enterkeyhint="done">
+  <p data-t="new.group"></p><div id="groups"></div>
+  <div id="kind" hidden><p data-t="new.type"></p><div id="types"></div><p data-t="new.jira"></p></div>
+  <div class="row"><button type="button" id="new-cancel" data-t="cancel"></button><button value="save" class="main" data-t="new.add"></button></div>
+</form></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
