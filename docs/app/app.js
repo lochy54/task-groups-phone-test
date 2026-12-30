@@ -22,7 +22,7 @@ const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfor
 if (!apple) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "manifest.webmanifest" }))
 
 let link = null, seed = "", state = null, rest = null, outbox = [], view = null, tab = "open", picked = ""
-let here = 0, asked = 0, relays = 0, answered = null, opened = 0, shown, toastTimer, sure = 0, quiet = false
+let here = 0, asked = 0, relays = 0, answered = null, opened = 0, shown, toastTimer, sure = 0, quiet = false, said = 0
 
 function begin() {
   const scanned = location.hash.slice(1), known = store.get("seed")
@@ -75,6 +75,7 @@ function changed() {
 function ask() {
   if (!link || document.hidden || !link.up()) return
   if (!asked || here >= asked) asked = Date.now()
+  said = Date.now()
   link.send(link.seal("", { do: "hello" }, false))
 }
 // Until an answer is late, what was true before still is.
@@ -93,6 +94,8 @@ function status() {
   draw()
 }
 setInterval(ask, 20000)
+// A relay may drop one, so it's asked again sooner while there's no answer.
+setInterval(() => { if (asked > here && Date.now() - asked < 15000 && Date.now() - said > 2000) ask() }, 500)
 setInterval(() => {
   const now = view && running(view), el = document.querySelector(".clock")
   if (now && el) el.textContent = clock(now.ms + Date.now() - now.since)
