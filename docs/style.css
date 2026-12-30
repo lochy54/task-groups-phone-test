@@ -9,6 +9,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px;pa
 .run{margin:4px 14px 14px;padding:16px;background:#2f2944;border:1px solid #7d63ab}.run small{color:#c9a9f2;font-weight:700}
 .run p{font-size:17px;color:#fff;margin:6px 0 8px;overflow-wrap:anywhere}.clock{font-size:40px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;line-height:1.2}
 .row{display:flex;gap:10px;margin-top:16px}.row button{flex:1}.main{background:#b48ee6;border-color:#b48ee6;color:#1b1a24;font-weight:700}
+.home{margin:4px 14px 14px;padding:14px 16px;border:1px solid #57516d;background:#232130}.home .row{margin-top:12px}
+ol{padding-left:24px;margin-top:10px}li{margin-bottom:10px}
 .note{margin:4px 14px 12px;padding:12px 14px;border:1px solid #e8cc76;color:#efe0ae;font-size:13px}
 h2.g{font-size:14px;padding:12px 18px 2px;display:flex;justify-content:space-between}
 .item{display:flex;align-items:center;min-height:58px;padding:4px 8px 4px 6px}.item button{border:0;width:48px;height:48px;flex:none;display:grid;place-items:center;color:#b48ee6}

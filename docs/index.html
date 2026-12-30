@@ -16,6 +16,8 @@
 </head>
 <body>
 <header><h1>Task Groups</h1><span id="status" role="status"></span></header>
+<section id="home" class="home" hidden><p>Metti Task Groups nella schermata Home, come un'app.</p>
+  <div class="row"><button id="home-no">Non ora</button><button id="home-yes" class="main">Aggiungi</button></div></section>
 <main id="main"></main>
 <footer id="footer" hidden><button id="add">+ Nuovo task</button></footer>
 <div id="toast" role="alert" hidden></div>
@@ -24,6 +26,10 @@
   <textarea id="comment" rows="3" maxlength="1000" aria-label="Commento"></textarea>
   <div class="row"><button value="skip">Senza commento</button><button value="save" class="main">Salva</button></div>
   <button value="cancel" class="plain">Annulla, il timer continua</button>
+</form></dialog>
+<dialog id="how"><form method="dialog">
+  <h2>Aggiungi alla Home</h2><ol id="how-steps"></ol>
+  <div class="row"><button class="main">Ho capito</button></div>
 </form></dialog>
 <dialog id="new"><form method="dialog">
   <h2>Nuovo task</h2>

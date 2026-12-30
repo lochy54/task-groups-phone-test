@@ -19,6 +19,8 @@ function begin() {
     store.set("seed", scanned); store.set("state", null); store.set("outbox", [])
   }
   if (scanned && !apple) history.replaceState(null, "", location.pathname)
+  // Opened without the code, but known already: the Home icon needs it there.
+  if (apple && !scanned && store.get("seed")) history.replaceState(null, "", "#" + store.get("seed"))
   link?.close()
   link = null; here = asked = relays = 0; answered = null; opened = Date.now()
   state = store.get("state"); outbox = store.get("outbox") || []
@@ -112,6 +114,7 @@ let view = null
 function draw() {
   const main = $("main")
   $("footer").hidden = !state
+  $("home").hidden = !state || installed() || !!store.get("home")
   if (!link) return main.replaceChildren(el("div", { className: "empty" }, el("b", {}, "Collega il computer"), "Inquadra con la fotocamera il codice QR che vedi sul computer."))
   if (!state) return main.replaceChildren(el("div", { className: "empty" }, el("b", {}, "Aspetto la lista…"), "Il computer deve essere acceso, almeno la prima volta."))
   // What the computer said, with what it hasn't got yet on top.
@@ -139,6 +142,7 @@ function draw() {
     }
   }
   if (!view.tasks.some(t => !t.done)) parts.push(el("div", { className: "empty" }, el("b", {}, "Tutto fatto"), "Aggiungi un task qui sotto."))
+  if (!installed() && store.get("home")) parts.push(button("Aggiungi alla Home", "Aggiungi alla Home", addHome, "plain"))
   parts.push(button("Scollega questo telefono", "Scollega questo telefono", () => {
     ["seed", "state", "outbox"].forEach(k => localStorage.removeItem("tg." + k))
     history.replaceState(null, "", location.pathname)
@@ -176,6 +180,29 @@ $("add").onclick = () => {
 }
 $("new-cancel").onclick = () => $("new").close("")
 $("new").onclose = () => { const title = $("title").value.trim(); if ($("new").returnValue === "save" && title) act({ do: "add", title, group }) }
+
+// ---- the Home icon. Android's browsers say when they can add it; an iPhone
+// leaves it to the user, who's told how.
+let offer = null, added = false
+function installed() { return added || navigator.standalone === true || matchMedia("(display-mode: standalone)").matches }
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e })
+addEventListener("appinstalled", () => { added = true; draw() })
+async function addHome() {
+  if (offer) {
+    const o = offer
+    offer = null  // it can be asked only once
+    o.prompt()
+    if ((await o.userChoice).outcome === "accepted") { added = true; draw() }
+    return
+  }
+  const steps = apple
+    ? ["Tocca Condividi, il quadrato con la freccia in su. Se non lo vedi, tocca prima i tre puntini.", "Scorri e tocca “Aggiungi alla schermata Home”.", "Tocca “Aggiungi”."]
+    : ["Apri il menu del browser, di solito i tre puntini.", "Tocca “Aggiungi a schermata Home” o “Installa app”.", "Conferma."]
+  $("how-steps").replaceChildren(...steps.map(t => el("li", {}, t)))
+  $("how").showModal()
+}
+$("home-yes").onclick = addHome
+$("home-no").onclick = () => { store.set("home", 1); draw() }
 
 function toast(text) {
   $("toast").textContent = text
